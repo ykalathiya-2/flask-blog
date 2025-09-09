@@ -39,5 +39,8 @@ USER appuser
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:5000/ || exit 1
 
+# Create directory for SQLite database
+RUN mkdir -p /app/instance && chown appuser:appuser /app/instance
+
 # Run application with gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "app:app"]
+CMD ["sh", "-c", "python -c 'from app import app, db; app.app_context().push(); db.create_all()' && gunicorn --bind 0.0.0.0:5000 --workers 4 app:app"]
